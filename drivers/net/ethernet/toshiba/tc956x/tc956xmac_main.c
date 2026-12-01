@@ -15482,6 +15482,8 @@ int tc956xmac_vf_dvr_probe(struct device *device,
 
 	ret = tc956x_platform_probe(priv, res);
 	if (ret) {
+		if (ret == -ENODEV)
+			return ret;
 		dev_err(priv->device, "Platform probe error %d\n", ret);
 		return -EPERM;
 	}

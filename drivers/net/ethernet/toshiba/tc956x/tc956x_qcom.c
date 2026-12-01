@@ -132,6 +132,12 @@ static int tc956x_platform_of_parse(struct device *dev,
 {
 	int ret;
 
+	if (!dev->of_node ||
+	    !of_find_property(dev->of_node, "phy-reset-gpios", NULL)) {
+		dev_info(dev, "Ethernet disabled; DT overlay not applied\n");
+		return -ENODEV;
+	}
+
 	qpriv->phy_reset_gpio = devm_gpiod_get(dev, "phy-reset",
 					       GPIOD_OUT_HIGH);
 	if (IS_ERR(qpriv->phy_reset_gpio))

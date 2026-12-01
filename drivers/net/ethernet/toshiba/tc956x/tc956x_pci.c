@@ -3670,12 +3670,14 @@ static int tc956xmac_pci_probe(struct pci_dev *pdev,
 	ret = tc956xmac_vf_dvr_probe(&pdev->dev, plat, &res);
 #endif
 	if (ret) {
-		if (ret == -ENODEV) {
+		if (ret == -ENODEV && dev_get_drvdata(&pdev->dev)) {
 			dev_info(&(pdev->dev), "Port%d Bus%x will be registered as PCIe device only", res.port_num, pdev->bus->number);
 			/* Make sure probe() succeeds by returning 0 to caller of probe() */
 			ret = 0;
 		} else {
-			dev_err(&(pdev->dev), "<--%s : ret: %d\n", __func__, ret);
+			if (ret != -ENODEV)
+				dev_err(&pdev->dev, "<--%s : ret: %d\n",
+					__func__, ret);
 			goto err_dvr_probe;
 		}
 	}
@@ -3791,7 +3793,9 @@ err_sriov_vf_en_failed:
 err_out_req_reg_failed:
 	pci_disable_device(pdev);
 err_out_enb_failed:
-	DBGPR_FUNC(&(pdev->dev), "<--%s Error return: %d\n", __func__, ret);
+	if (ret != -ENODEV)
+		DBGPR_FUNC(&pdev->dev, "<--%s Error return: %d\n",
+			   __func__, ret);
 	mutex_unlock(&tc956x_pm_suspend_lock);
 
 	return ret;
